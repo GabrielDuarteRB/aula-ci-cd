@@ -1,0 +1,40 @@
+name: CI - API
+
+on:
+  push:
+    branches: [master, 'feature/**']
+    paths:
+      - 'src/**'
+      - 'test/**'
+      - 'package.json'
+      - '.github/workflows/primeiro-workflow.yml'
+
+  pull_request:
+    types: [opened, sychronize, reopened]
+    branches: [master]
+    paths-ignore:
+      - 'backend-2/**'
+      - 'docs/**'
+
+  workflow_dispatch:
+
+  schedule:
+    - cron: '0 12 * * *'
+
+jobs:
+  testar-api:
+    name: Testar API
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Baixar código
+        uses: actions/checkout@v6
+
+      - name: Configuração Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Executar Teste
+        run: npm test

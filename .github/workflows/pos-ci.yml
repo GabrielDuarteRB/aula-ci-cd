@@ -1,0 +1,15 @@
+name: Exemplo workflow_run
+
+on:
+  workflow_run:
+    workflow: ['CI - API']
+    types: [completed]
+    branches: [master]
+
+
+jobs:
+  etapa-seguinte:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mostrar conclusão do workflow anterior
+        run: echo "[workflow API] CI terminou com conclusão"

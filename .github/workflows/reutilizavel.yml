@@ -1,0 +1,18 @@
+name: Reutilizavel
+
+on:
+  workflow_call:
+    inputs:
+      messagem:
+        description: Mensagem exibida por esse workflow
+        required: false
+        type: string
+        default: 'Workflow reutilizavel executado!'
+
+jobs:
+  executar:
+    runs-on: ubuntu-latest
+    steps:
+
+      - name: Exibir mensagem
+        run: echo "${{ inputs.messagem }}"

@@ -1,0 +1,10 @@
+name: Executar reutilizavel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  chamar:
+    uses: ./.github/workflows/reutilizavel.yml
+    with:
+      messagem: 'Executando pelo "Executar reutilizavel"'

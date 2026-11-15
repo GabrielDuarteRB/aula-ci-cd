@@ -1,0 +1,18 @@
+import { createServer } from 'node:http';
+
+export function createApiServer() {
+  return createServer((request, response) => {
+    if (request.method === 'GET' && request.url === '/health') {
+      response.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      response.end(JSON.stringify({ status: 'ok' }));
+      return;
+    }
+    response.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
+    response.end(JSON.stringify({ error: 'Not found' }));
+  });
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const port = Number(process.env.PORT ?? 3000);
+  createApiServer().listen(port, () => console.log(`API disponível em http://localhost:${port}`));
+}
