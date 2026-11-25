@@ -8,6 +8,10 @@ on:
         type: boolean
         default: false
 
+defaults:
+  run:
+    working-directory: .
+
 jobs:
   testar:
     name: Testar API
@@ -27,8 +31,11 @@ jobs:
         run: npm test
 
   validar-sintaxe:
-    name: Testar API
+    name: Validar Sintaxe API
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./src
 
     steps:
 
@@ -59,3 +66,40 @@ jobs:
 
           sleep 15
           echo 'Simulação em dev concluída'
+
+  deploy-qas:
+    name: Deploy simulado em ambiente de qas
+    needs: deploy-dev
+    if: ${{ startsWith(github.ref, 'refs/heads/release/') }}
+    runs-on: ubuntu-latest
+    environment: qas
+
+    steps:
+      - name: Simular deploy
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          echo "Simulando deploy do commit $GITHUB_SHA em qas: $APP_URL"
+
+          sleep 15
+          echo 'Simulação em qas concluída'
+
+  deploy-prd:
+    name: Deploy simulado em ambiente de prd
+    needs: deploy-qas
+    if: ${{ github.ref == 'refs/heads/master' && inputs.publicar_producao }}
+    runs-on: ubuntu-latest
+    environment: prd
+
+    steps:
+      - name: Simular deploy
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          echo "Simulando deploy do commit $GITHUB_SHA em prd: $APP_URL"
+
+          sleep 15
+          echo 'Simulação em prd concluída'
+
