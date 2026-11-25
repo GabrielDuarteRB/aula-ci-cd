@@ -1,0 +1,61 @@
+name: Aula Jobs e ambientes
+
+on:
+  workflow_dispatch:
+    inputs:
+      publicar_producao:
+        description: Promover para producao
+        type: boolean
+        default: false
+
+jobs:
+  testar:
+    name: Testar API
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Baixar código
+        uses: actions/checkout@v6
+
+      - name: Configuração Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Executar Teste
+        run: npm test
+
+  validar-sintaxe:
+    name: Testar API
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Baixar código
+        uses: actions/checkout@v6
+
+      - name: Configuração Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Verificar sintaxe
+        run: node --check server.js
+
+  deploy-dev:
+    name: Deploy simulado em ambiente de deploy-dev
+    needs: [testar, validar-sintaxe]
+    runs-on: ubuntu-latest
+    environment: dev
+
+    steps:
+      - name: Simular deploy
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          echo "Simulando deploy do commit $GITHUB_SHA em dev: $APP_URL"
+
+          sleep 15
+          echo 'Simulação em dev concluída'
