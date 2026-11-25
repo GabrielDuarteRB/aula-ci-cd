@@ -66,3 +66,22 @@ jobs:
 
           sleep 15
           echo 'Simulação em dev concluída'
+
+  deploy-qas:
+    name: Deploy simulado em ambiente de qas
+    needs: deploy-dev
+    if: ${{ startsWith(github.ref, 'ref/heads/release/') }}
+    runs-on: ubuntu-latest
+    environment: qas
+
+    steps:
+      - name: Simular deploy
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          echo "Simulando deploy do commit $GITHUB_SHA em qas: $APP_URL"
+
+          sleep 15
+          echo 'Simulação em qas concluída'
+
