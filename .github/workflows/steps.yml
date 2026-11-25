@@ -1,0 +1,75 @@
+name: Aula 5 Steps
+
+on:
+  workflow_dispatch:
+    inputs:
+      cenario:
+        description: Escolha o cenário da demonstração
+        required: true
+        type: choice
+        default: sucesso
+        options:
+          - sucesso
+          - falha
+          - cancelamento
+
+defaults:
+  run:
+    shell: bash
+    working-directory: .
+
+jobs:
+  demonstrar-steps:
+    name: Demonstrar steps
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        shell: sh
+        working-directory: ./src
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v6
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Executar cenário escolhido
+        env:
+          CENARIO: ${{ inputs.cenario }}
+        run: |
+          echo "Cenário escolhido: $CENARIO"
+
+          if [ "$CENARIO" = "falha" ]; then
+            echo "Provocando uma falha para a aula"
+            exit 1
+          fi
+
+          if [ "$CENARIO" = "cancelamento" ]; then
+            echo "Cancele a execução enquanto este step aguarda"
+            sleep 120
+          fi
+
+          echo "Cenário concluído com sucesso"
+
+      - name: Step comum sem if
+        run: echo "Executei porque as etapas anteriores tiveram sucesso"
+
+      - name: Executar em caso de sucesso
+        if: ${{ success() }}
+        run: echo "As etapas anteriores tiveram sucesso"
+
+      - name: Executar em caso de falha
+        if: ${{ failure() }}
+        run: echo "Uma etapa anterior falhou"
+
+      - name: Executar em caso de cancelamento
+        if: ${{ cancelled() }}
+        run: echo "O workflow foi cancelado"
+
+      - name: Executar independentemente do status
+        if: ${{ always() }}
+        run: echo "Finalizando a demonstração"
