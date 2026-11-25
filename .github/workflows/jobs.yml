@@ -70,7 +70,7 @@ jobs:
   deploy-qas:
     name: Deploy simulado em ambiente de qas
     needs: deploy-dev
-    if: ${{ startsWith(github.ref, 'ref/heads/release/') }}
+    if: ${{ startsWith(github.ref, 'refs/heads/release/') }}
     runs-on: ubuntu-latest
     environment: qas
 
