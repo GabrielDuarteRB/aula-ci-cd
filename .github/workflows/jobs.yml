@@ -53,7 +53,7 @@ jobs:
   deploy-dev:
     name: Deploy simulado em ambiente de deploy-dev
     needs: [testar, validar-sintaxe]
-    if: ${{ github.ref == 'develop' }}
+    if: ${{ github.ref == 'refs/heads/develop' }}
     runs-on: ubuntu-latest
     environment: dev
 
