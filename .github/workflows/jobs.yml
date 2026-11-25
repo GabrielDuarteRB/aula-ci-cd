@@ -53,8 +53,13 @@ jobs:
   deploy-dev:
     name: Deploy simulado em ambiente de deploy-dev
     needs: [testar, validar-sintaxe]
+    if: ${{ github.ref == 'develop' }}
     runs-on: ubuntu-latest
     environment: dev
+
+    concurrency:
+      group: deploy-dev
+      cancel-in-progress: false
 
     steps:
       - name: Simular deploy
@@ -69,10 +74,14 @@ jobs:
 
   deploy-qas:
     name: Deploy simulado em ambiente de qas
-    needs: deploy-dev
+    needs: [testar, validar-sintaxe]
     if: ${{ startsWith(github.ref, 'refs/heads/release/') }}
     runs-on: ubuntu-latest
     environment: qas
+
+    concurrency:
+      group: deploy-qas
+      cancel-in-progress: false
 
     steps:
       - name: Simular deploy
@@ -91,6 +100,10 @@ jobs:
     if: ${{ github.ref == 'refs/heads/master' && inputs.publicar_producao }}
     runs-on: ubuntu-latest
     environment: prd
+
+    concurrency:
+      group: deploy-prd
+      cancel-in-progress: false
 
     steps:
       - name: Simular deploy
