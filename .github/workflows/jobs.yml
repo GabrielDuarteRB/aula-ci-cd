@@ -85,3 +85,21 @@ jobs:
           sleep 15
           echo 'Simulação em qas concluída'
 
+  deploy-prd:
+    name: Deploy simulado em ambiente de prd
+    needs: deploy-qas
+    if: ${{ github.ref == 'refs/heads/master' && inputs.publicar_producao }}
+    runs-on: ubuntu-latest
+    environment: prd
+
+    steps:
+      - name: Simular deploy
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          echo "Simulando deploy do commit $GITHUB_SHA em prd: $APP_URL"
+
+          sleep 15
+          echo 'Simulação em prd concluída'
+
