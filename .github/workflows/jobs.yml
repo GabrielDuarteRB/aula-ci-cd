@@ -87,7 +87,7 @@ jobs:
 
   deploy-prd:
     name: Deploy simulado em ambiente de prd
-    needs: deploy-qas
+    needs: [testar, validar-sintaxe]
     if: ${{ github.ref == 'refs/heads/master' && inputs.publicar_producao }}
     runs-on: ubuntu-latest
     environment: prd
