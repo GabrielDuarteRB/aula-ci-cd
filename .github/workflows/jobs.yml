@@ -8,6 +8,10 @@ on:
         type: boolean
         default: false
 
+defaults:
+  run:
+    working-directory: ./src
+
 jobs:
   testar:
     name: Testar API
@@ -27,7 +31,7 @@ jobs:
         run: npm test
 
   validar-sintaxe:
-    name: Testar API
+    name: Validar Sintaxe API
     runs-on: ubuntu-latest
 
     steps:
