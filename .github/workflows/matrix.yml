@@ -1,0 +1,56 @@
+name: Aula 7 Matrix, cache e artefatos
+
+on:
+  workflow_dispatch:
+
+
+jobs:
+  testar:
+    name: Testar API Node com Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v6
+
+      - name: Configurar Node.js e cache do npm
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Executar testes e salvar a saída
+        id: testes
+        shell: bash
+        run: npm test 2>&1 | tee resultado-testes.txt
+
+      - name: Artefato para salvar resultado
+        if: ${{ !cancelled() && steps.testes.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: testes-node-${{ matrix.node }}
+          path: resultado-testes.txt
+
+  reunir-resultados:
+    name: Baixar resultados dos testes
+    needs: testar
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Baixar artefatos da Matrix
+        uses: actions/download-artifact@v5
+        with:
+          pattern: testes-node-*
+          path: relatorios
+
+      - name: Listar
+        run: find relatorios -type f -print
