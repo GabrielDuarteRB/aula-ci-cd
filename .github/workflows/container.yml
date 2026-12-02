@@ -1,0 +1,37 @@
+name: Aula 8 - Container
+
+on:
+  workflow_dispatch:
+
+jobs:
+  testar-integracao:
+    name: Testar integracao com PostgresQL
+    runs-on: ubuntu-latest
+
+    container:
+      image: node:24-alpine
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: aula
+          POSTGRES_PASSWORD: senha-de-teste
+          POSTGRES_DB: aula
+        options:  >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U aula -d aula"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v6
+
+      - name: Mostrar versão node
+        run: node --version
+
+      - name: Rodar teste integração
+        env:
+          DATABASE_URL: postgresql://aula:senha-de-teste@postgres:5432/aula
+        run: node --test test/postgres.integration.cjs
