@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://aula:senha-de-teste@postgres:5432/aula
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: aula
+      POSTGRES_PASSWORD: senha-de-teste
+      POSTGRES_DB: aula
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U aula -d aula"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
