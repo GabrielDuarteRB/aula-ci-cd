@@ -28,6 +28,9 @@ jobs:
       - name: Baixar codigo
         uses: actions/checkout@v6
 
+      - name: Instalar dependencias
+        run: npm ci --include=dev
+
       - name: Mostrar versão node
         run: node --version
 
