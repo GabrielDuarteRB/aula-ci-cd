@@ -3,5 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node src/server.js", "test": "node --test" }
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "pg": "^8.23.1"
+  }
 }
