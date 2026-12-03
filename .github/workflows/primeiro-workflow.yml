@@ -27,3 +27,36 @@ jobs:
     uses: ./.github/workflows/ci-reutilizavel.yml
     with:
       diretorio: "."
+
+  sonar:
+    name: Análise SonarQube
+    needs: validar-api
+    runs-on: ubuntu-latest
+
+    environment:
+      name: >-
+        ${{
+          (github.head_ref || github.ref_name) == 'master' && 'prd' ||
+          startsWith(github.head_ref || github.ref_name, 'release/') && 'qas' ||
+          'dev'
+        }}
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Baixar relatório de cobertura
+        uses: actions/download-artifact@v5
+        with:
+          name: cobertura-api
+          path: coverage
+
+      - name: Analisar no SonarQube Cloud
+        uses: SonarSource/sonarqube-scan-action@v7
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
