@@ -24,6 +24,6 @@ on:
 jobs:
   validar-api:
     name: CI da aplicação
-    uses: .github/workflows/ci-reutilizavel.yml
+    uses: ./.github/workflows/ci-reutilizavel.yml
     with:
       diretorio: "."
