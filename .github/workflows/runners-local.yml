@@ -1,0 +1,23 @@
+name: Aula 9 - Runners Local
+
+on:
+  workflow_dispatch:
+
+jobs:
+  testar-integracao:
+    name: Testar integracao com PostgresQL
+    runs-on: [self-hosted, meu-pc-aula]
+
+    steps:
+      - name: Build imagem docker
+        run: docker compose build
+
+      - name: Up Container
+        run: docker compose up --wait
+
+      - name: Rodar teste integração
+        run: docker compose exec app node --test test/postgres.integration.cjs
+
+      - name: Remover containers
+        if: ${{ always() }}
+        run: docker compose down
