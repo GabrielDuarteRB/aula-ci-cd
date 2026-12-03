@@ -44,7 +44,7 @@ jobs:
         run: npm run lint
 
       - name: Executar Build
-        run: npm run Build
+        run: npm run build
 
       - name: Executar teste com Cobertura
         run: |
