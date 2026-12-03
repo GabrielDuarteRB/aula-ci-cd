@@ -1,0 +1,52 @@
+name: CI reutilizável Node.js
+
+on:
+  workflow_call:
+    inputs:
+      diretorio:
+        description: Diretório da aplicação
+        type: string
+        default: "."
+
+jobs:
+  validar-api:
+    name: Validar API
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Baixar código
+        uses: actions/checkout@v6
+
+      - name: Configuração Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependecy-path: ${{ inputs.diretorio }}/package-lock.json
+
+      - name: Instalar libs
+        working-directory: ${{ inputs.diretorio }}
+        run: npm ci
+
+      - name: Executar Lint
+        working-directory: ${{ inputs.diretorio }}
+        run: npm run lint
+
+      - name: Executar Build
+        working-directory: ${{ inputs.diretorio }}
+        run: npm run build
+
+      - name: Executar teste com Cobertura
+        working-directory: ${{ inputs.diretorio }}
+        run: |
+          mkdir -p coverage
+          npm run test:coverage
+
+      - name: Salvar reltorio de Cobertura
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-api
+          path: ${{ inputs.diretorio }}/coverage/lcov.info
+          if-no-files-found: warn
