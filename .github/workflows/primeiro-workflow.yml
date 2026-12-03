@@ -22,19 +22,48 @@ on:
     - cron: '0 12 * * *'
 
 jobs:
-  testar-api:
-    name: Testar API
+  validar-api:
+    name: CI da aplicação
+    uses: ./.github/workflows/ci-reutilizavel.yml
+    with:
+      diretorio: "."
+
+  sonar:
+    name: Análise SonarQube
+    needs: validar-api
     runs-on: ubuntu-latest
 
-    steps:
+    if: >-
+      ${{
+        github.event_name == 'pull_request' && github.base_ref == 'master' ||
+        github.event_name == 'push' && github.ref == 'refs/heads/master' ||
+        github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+      }}
 
+    environment:
+      name: >-
+        ${{
+          (github.head_ref || github.ref_name) == 'master' && 'prd' ||
+          startsWith(github.head_ref || github.ref_name, 'release/') && 'qas' ||
+          'dev'
+        }}
+
+    steps:
       - name: Baixar código
         uses: actions/checkout@v6
-
-      - name: Configuração Node.js
-        uses: actions/setup-node@v4
         with:
-          node-version: 24
+          fetch-depth: 0
 
-      - name: Executar Teste
-        run: npm test
+      - name: Baixar relatório de cobertura
+        uses: actions/download-artifact@v5
+        with:
+          name: cobertura-api
+          path: coverage
+
+      - name: Analisar no SonarQube Cloud
+        uses: SonarSource/sonarqube-scan-action@v7
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
