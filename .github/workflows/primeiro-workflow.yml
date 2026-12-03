@@ -23,38 +23,7 @@ on:
 
 jobs:
   validar-api:
-    name: Validar API
-    runs-on: ubuntu-latest
-
-    steps:
-
-      - name: Baixar código
-        uses: actions/checkout@v6
-
-      - name: Configuração Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Instalar libs
-        run: npm ci
-
-      - name: Executar Lint
-        run: npm run lint
-
-      - name: Executar Build
-        run: npm run build
-
-      - name: Executar teste com Cobertura
-        run: |
-          mkdir -p coverage
-          npm run test:coverage
-
-      - name: Salvar reltorio de Cobertura
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: cobertura-api
-          path: coverage/lcov.info
-          if-no-files-found: warn
+    name: CI da aplicação
+    uses: .github/workflows/ci-reutilizavel.yml
+    with:
+      diretorio: "."
