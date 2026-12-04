@@ -85,7 +85,7 @@ jobs:
   publicar-imagem:
     name: Publicar imagem no Docker Hub
     runs-on: ubuntu-latest
-    needs: [validar-api, sonar, sast]
+    needs: [validar-api, sast]
 
     if: >-
       ${{
