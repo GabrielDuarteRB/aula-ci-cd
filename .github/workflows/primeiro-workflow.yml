@@ -67,3 +67,81 @@ jobs:
         with:
           args: >
             -Dsonar.qualitygate.wait=true
+
+  sast:
+    name: Analise de segurança
+    runs-on: ubuntu-latest
+
+    container:
+      image: semgrep/semgrep
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v6
+
+      - name: Analisar código
+        run: semgrep scan --config auto --error
+
+  publicar-imagem:
+    name: Publicar imagem no Docker Hub
+    needs: [validar-api, sonar, sast]
+
+    if: >-
+      ${{
+        github.event_name == 'push' &&
+        {
+          github.ref == 'refs/heads/master' ||
+          github.ref == 'refs/heads/develop' ||
+          startsWith(github.ref, 'refs/heads/release/') ||
+          startsWith(github.ref, 'refs/heads/feature/')
+        }
+      }}
+
+    environment:
+      name: >-
+        ${{
+          (github.head_ref || github.ref_name) == 'master' && 'prd' ||
+          startsWith(github.head_ref || github.ref_name, 'release/') && 'qas' ||
+          'dev'
+        }}
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v6
+
+      - name: Identificar ambiente da imagem
+        id: imagem
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/master)
+              ambiente=prd
+              ;;
+            refs/heads/release/*)
+              ambiente=qas
+              ;;
+            refs/heads/develop|refs/heads/feature/*)
+              ambiente=dev
+              ;;
+            *)
+              echo "Branch sem ambiente configurado"
+              exit 1
+              ;;
+          esac
+
+          echo "ambiente=$ambiente" >> "$GITHUB_OUTPUT"
+          echo "Ambiente selecionado: $ambiente"
+
+      - name: Entrar no Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Construir imagem e publicar
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ vars.DOCKERHUB_USERNAME }}/aula-ci-cd:${{ steps.imagem.outputs.ambiente }}
+            ${{ vars.DOCKERHUB_USERNAME }}/aula-ci-cd:${{ steps.imagem.outputs.ambiente }}-${{ github.sha }}
