@@ -8,4 +8,6 @@ RUN npm ci --include=dev
 
 COPY . .
 
+USER node
+
 CMD ["npm", "start"]
