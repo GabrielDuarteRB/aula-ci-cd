@@ -90,12 +90,12 @@ jobs:
     if: >-
       ${{
         github.event_name == 'push' &&
-        {
+        (
           github.ref == 'refs/heads/master' ||
           github.ref == 'refs/heads/develop' ||
           startsWith(github.ref, 'refs/heads/release/') ||
           startsWith(github.ref, 'refs/heads/feature/')
-        }
+        )
       }}
 
     environment:
