@@ -2,7 +2,7 @@ name: CI - API
 
 on:
   push:
-    branches: [master, 'feature/**']
+    branches: [master, 'feature/**', 'release/**']
     paths:
       - 'src/**'
       - 'test/**'
