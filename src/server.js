@@ -14,7 +14,7 @@ export function createApiServer() {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const port = Number(process.env.PORT ?? 3000);
-  createApiServer().listen(port, () => console.log(`API disponível em http://localhost:${port}`));
+  createApiServer().listen(port, '0.0.0.0', () => console.log(`API disponível na porta ${port}`));
 }
 
 
