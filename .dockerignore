@@ -1,0 +1,9 @@
+.git
+node_modules
+actions-runner
+.agents
+.codex
+.aws
+.env
+.env.*
+coverage
