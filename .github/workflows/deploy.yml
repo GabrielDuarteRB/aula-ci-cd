@@ -1,0 +1,39 @@
+name: Deploy - API
+
+on:
+  workflow_run:
+    workflows: ['CI - API - QAS']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: Ambiente de deploy
+        required: true
+        type: choice
+        options: [qas, prd]
+
+jobs:
+  deploy-render:
+    name: Deploy no Render
+    needs: definir-ambiente
+    runs-on: ubuntu-latest
+    environment: ${{ needs.definir-ambiente.outputs.ambiente }}
+    steps:
+      - name: Deploy
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK"
+
+  dast:
+    name: DAST em homologação
+    if: ${{ needs.definir-ambiente.outputs.ambiente == 'qas' }}
+    needs: [definir-ambiente, deploy-render]
+    runs-on: ubuntu-latest
+    environment: qas
+    steps:
+      - name: Executar ZAP
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: ${{ vars.RENDER_URL }}/health
+          allow_issue_writing: false
+          fail_action: false

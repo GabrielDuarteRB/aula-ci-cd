@@ -2,7 +2,7 @@ name: Exemplo workflow_run
 
 on:
   workflow_run:
-    workflows: ['CI - API']
+    workflows: ['CI - API - PRD']
     types: [completed]
     branches: [master]
 

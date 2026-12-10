@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependecy-path: ${{ inputs.diretorio }}/package-lock.json
+          cache-dependency-path: ${{ inputs.diretorio }}/package-lock.json
 
       - name: Instalar libs
         working-directory: ${{ inputs.diretorio }}
