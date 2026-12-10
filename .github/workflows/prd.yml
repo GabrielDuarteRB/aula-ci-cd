@@ -1,0 +1,21 @@
+name: CI - API - PRD
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [master]
+    paths-ignore:
+      - 'backend-2/**'
+      - 'docs/**'
+  workflow_dispatch:
+  schedule:
+    - cron: '0 12 * * *'
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/primeiro-workflow.yml
+    with:
+      ambiente: prd
+    secrets: inherit

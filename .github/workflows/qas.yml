@@ -1,0 +1,19 @@
+name: CI - API - QAS
+
+on:
+  push:
+    branches: ['release/**']
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: ['release/**']
+    paths-ignore:
+      - 'backend-2/**'
+      - 'docs/**'
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/primeiro-workflow.yml
+    with:
+      ambiente: qas
+    secrets: inherit
