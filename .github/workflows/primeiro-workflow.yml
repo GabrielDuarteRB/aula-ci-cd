@@ -3,11 +3,11 @@ name: CI - API
 on:
   push:
     branches: [master, 'feature/**', 'release/**']
-    paths:
-      - 'src/**'
-      - 'test/**'
-      - 'package.json'
-      - '.github/workflows/primeiro-workflow.yml'
+    #paths:
+    #  - 'src/**'
+    #  - 'test/**'
+    #  - 'package.json'
+    #  - '.github/workflows/primeiro-workflow.yml'
 
   pull_request:
     types: [opened, sychronize, reopened]
@@ -146,3 +146,29 @@ jobs:
           tags: |
             ${{ vars.DOCKERHUB_USERNAME }}/aula-ci-cd:${{ steps.imagem.outputs.ambiente }}
             ${{ vars.DOCKERHUB_USERNAME }}/aula-ci-cd:${{ steps.imagem.outputs.ambiente }}-${{ github.sha }}
+
+  deploy-render:
+    name: Deploy no render
+    runs-on: ubuntu-latest
+    needs: publicar-imagem
+    environment: qas
+
+    steps:
+      - name: Deploy
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK"
+
+  dast:
+    name: DAST em homologação
+    needs: deploy-render
+    runs-on: ubuntu-latest
+    environment: qas
+
+    steps:
+      - name: Executar ZAP
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: ${{ vars.RENDER_URL }}/health
+          allow_issue_writing: false
+          fail_action: false
