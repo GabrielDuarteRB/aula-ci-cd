@@ -17,3 +17,10 @@ jobs:
     with:
       ambiente: qas
     secrets: inherit
+
+  deploy:
+    needs: pipeline
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ambiente: qas
+    secrets: inherit

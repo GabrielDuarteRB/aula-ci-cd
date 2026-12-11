@@ -1,0 +1,11 @@
+name: Deploy - API - PRD
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ambiente: prd
+    secrets: inherit
