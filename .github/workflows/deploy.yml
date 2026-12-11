@@ -16,7 +16,7 @@ jobs:
   deploy-render:
     name: Deploy no Render
     runs-on: ubuntu-latest
-    environment: ${{ needs.definir-ambiente.outputs.ambiente }}
+    environment: ${{ inputs.ambiente || 'qas' }}
     steps:
       - name: Deploy
         env:
@@ -27,7 +27,7 @@ jobs:
     name: DAST em homologação
     needs: deploy-render
     runs-on: ubuntu-latest
-    environment: ${{ needs.definir-ambiente.outputs.ambiente }}
+    environment: ${{ inputs.ambiente || 'qas' }}
     steps:
       - name: Executar ZAP
         uses: zaproxy/action-baseline@v0.15.0
