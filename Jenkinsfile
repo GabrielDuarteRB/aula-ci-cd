@@ -1,9 +1,8 @@
 pipeline {
-    agent {
-        docker {
-            image 'node:24'
-            args '-e HOME=/tmp'
-        }
+    agent any
+
+    tools {
+        nodejs 'node24'
     }
 
     options {
